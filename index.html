@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Puter AI Studio - Chat, Image & Video</title>
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Puter.js: gives us free access to chat, image and video AI models -->
+    <script src="https://js.puter.com/v2/"></script>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo">P</div>
+                <div>
+                    <h1>Puter AI Studio</h1>
+                    <p>Chat · Image · Video</p>
+                </div>
+            </div>
+
+            <button id="new-chat" class="new-chat-btn">+ New Conversation</button>
+
+            <div class="mode-selector">
+                <h3>Mode</h3>
+                <div class="modes">
+                    <button class="mode-btn active" data-mode="chat">
+                        <span class="icon">💬</span>
+                        <span>Chat</span>
+                    </button>
+                    <button class="mode-btn" data-mode="image">
+                        <span class="icon">🎨</span>
+                        <span>Image</span>
+                    </button>
+                    <button class="mode-btn" data-mode="video">
+                        <span class="icon">🎬</span>
+                        <span>Video</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="model-selector">
+                <h3>Model</h3>
+                <select id="model-select"></select>
+            </div>
+
+            <div class="hint" id="mode-hint">
+                Ask anything. I'll answer in natural language.
+            </div>
+
+            <footer class="sidebar-footer">
+                <p>Powered by <a href="https://puter.com" target="_blank" rel="noopener">Puter.js</a></p>
+                <p class="muted">No API keys required. Users cover their own AI usage.</p>
+            </footer>
+        </aside>
+
+        <main class="chat">
+            <header class="chat-header">
+                <div>
+                    <h2 id="chat-title">Chat</h2>
+                    <p id="chat-subtitle" class="muted">Talk to an AI assistant</p>
+                </div>
+                <div class="status" id="status">Ready</div>
+            </header>
+
+            <div id="messages" class="messages">
+                <div class="welcome">
+                    <h2>Hi, I'm your Puter AI assistant.</h2>
+                    <p>Switch modes in the sidebar to generate <strong>text</strong>, <strong>images</strong>, or <strong>videos</strong> from a prompt.</p>
+                    <div class="suggestions">
+                        <button class="suggestion" data-mode="chat" data-prompt="Explain quantum entanglement like I'm 12.">Explain quantum entanglement</button>
+                        <button class="suggestion" data-mode="image" data-prompt="A cozy cabin in a snowy forest at golden hour, cinematic lighting">Generate a snowy cabin</button>
+                        <button class="suggestion" data-mode="video" data-prompt="A timelapse of a flower blooming in a sunlit meadow">Generate a flower video</button>
+                        <button class="suggestion" data-mode="chat" data-prompt="Give me 5 creative business ideas that use AI.">AI business ideas</button>
+                    </div>
+                </div>
+            </div>
+
+            <form id="composer" class="composer">
+                <textarea
+                    id="prompt"
+                    placeholder="Send a message... (Shift+Enter for newline)"
+                    rows="1"
+                    autocomplete="off"
+                ></textarea>
+                <button type="submit" id="send-btn" title="Send">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                        <path d="M2 21l21-9L2 3v7l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </form>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
