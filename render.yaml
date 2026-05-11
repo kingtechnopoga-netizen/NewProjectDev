@@ -1,0 +1,40 @@
+# Render Blueprint for Puter AI Studio
+# Docs: https://render.com/docs/blueprint-spec
+#
+# This deploys the app as a free Static Site. Nothing to build - the entire
+# app is vanilla HTML/CSS/JS and loads Puter.js from its CDN.
+services:
+  - type: web
+    name: puter-ai-studio
+    runtime: static
+    # No build step needed for a static site
+    buildCommand: ""
+    # Repository root contains index.html
+    staticPublishPath: .
+    # SPA-style fallback: any unknown path serves index.html
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      # Basic security hardening for a static frontend
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      # Cache hashed assets aggressively; index.html stays fresh
+      - path: /*.css
+        name: Cache-Control
+        value: public, max-age=3600, must-revalidate
+      - path: /*.js
+        name: Cache-Control
+        value: public, max-age=3600, must-revalidate
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+    pullRequestPreviewsEnabled: true
