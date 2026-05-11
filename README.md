@@ -95,8 +95,11 @@ temporary URL.
 - **Custom domain:** Settings -> Custom Domains. Render issues a free TLS cert.
 - **Auto-deploy:** on by default. Every push to `main` redeploys.
 - **Free plan spin-down:** Render's free web services sleep after ~15 minutes
-  of inactivity and take ~30 seconds to wake on the next request. Upgrade to a
-  paid plan (or add a keep-alive ping) if you need always-on.
+  of inactivity and take ~30 seconds to wake on the next request. This repo
+  includes a [GitHub Actions keep-alive workflow](./.github/workflows/keepalive.yml)
+  that pings `/healthz` every 10 minutes. To enable it, set a repository
+  **variable** (not secret) named `RENDER_URL` to your Render URL under
+  Settings -> Secrets and variables -> Actions -> Variables.
 - **Logs:** Dashboard -> service -> Logs tab.
 
 ## Notes
