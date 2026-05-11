@@ -1,6 +1,6 @@
 # Puter AI Studio
 
-A tiny, no-build, browser-only AI chatbot that can:
+A tiny AI chatbot that can:
 
 - **Chat** with LLMs (GPT, Claude, Gemini, Grok, ...)
 - **Generate images** from text (GPT Image, DALL-E 3, FLUX, Imagen, Stable Diffusion)
@@ -9,42 +9,33 @@ A tiny, no-build, browser-only AI chatbot that can:
 All powered by [Puter.js](https://developer.puter.com/), which means:
 
 - No API keys
-- No backend / server
-- No sign-up for you, the developer
+- No backend AI logic
 - Users cover their own AI usage via their Puter account (the "User-Pays" model)
+
+The frontend is plain HTML/CSS/JS. A tiny Express server serves those files so
+the whole thing can be deployed as a standard Node web service (e.g. Render).
 
 ## Project structure
 
 ```
 .
-├── index.html    UI shell + loads Puter.js from the CDN
-├── styles.css    Dark, modern chat styling
-├── app.js        All logic: chat history, image + video generation, streaming
+├── index.html      UI shell + loads Puter.js from the CDN
+├── styles.css      Dark, modern chat styling
+├── app.js          Frontend logic: chat history, image + video, streaming
+├── server.js       Tiny Express static-file server (used in production)
+├── package.json    npm metadata + "npm start" script
+├── render.yaml     Render Web Service blueprint
 └── README.md
 ```
 
-## How to run
-
-No build step, no npm install, nothing to configure. Just serve the folder over HTTP:
-
-### Option 1: Python (built-in)
+## Run locally
 
 ```bash
-python3 -m http.server 8000
+npm install
+npm start
 ```
 
-Then open <http://localhost:8000> in your browser.
-
-### Option 2: Node `npx serve`
-
-```bash
-npx serve .
-```
-
-### Option 3: Open `index.html` directly
-
-Most browsers will work fine opening the file directly (`file://...`), but some
-Puter.js features prefer an `http://` origin, so serving it is recommended.
+Then open <http://localhost:3000> in your browser.
 
 ## How it works
 
@@ -66,52 +57,47 @@ bubble with Open / Download actions.
 - **Change the theme:** tweak the CSS variables at the top of `styles.css`.
 - **Change the default mode:** change the initial `state.mode` in `app.js`.
 
-## Deploy to Render
+## Deploy to Render (Web Service)
 
-Because this is a pure static site (HTML/CSS/JS + Puter.js from a CDN), the
-easiest fit on Render is a **Static Site** on the free tier. A
-[`render.yaml`](./render.yaml) blueprint is included.
+A [`render.yaml`](./render.yaml) blueprint is included that deploys this as a
+free Render **Web Service** running Node 20.
 
 ### Option A - One-click blueprint (recommended)
 
-1. Push this repo to GitHub (already done if you're reading this on GitHub).
-2. Go to <https://dashboard.render.com/select-repo?type=blueprint>.
-3. Connect your GitHub account and pick the `NewProjectDev` repo.
-4. Render detects `render.yaml` and previews the service. Click **Apply**.
-5. After ~1 minute you'll get a public URL like
-   `https://puter-ai-studio.onrender.com`. Open it and you're done.
+1. Make sure the repo is on GitHub and up to date (it already is).
+2. Go to <https://dashboard.render.com> -> **New +** -> **Blueprint**.
+3. Connect GitHub if you haven't, and pick the `NewProjectDev` repo.
+4. Render reads `render.yaml` and shows one service: `puter-ai-studio`
+   (Web Service, Node, Free plan). Click **Apply**.
+5. After ~2 minutes you'll get a public URL like
+   `https://puter-ai-studio.onrender.com`.
 
-PR preview environments are enabled in the blueprint, so every pull request
-gets its own temporary URL.
+PR preview environments are enabled, so every pull request gets its own
+temporary URL.
 
-### Option B - Manual static site (no blueprint)
+### Option B - Manual web service (no blueprint)
 
-If you'd rather configure it by hand:
-
-1. <https://dashboard.render.com> -> **New +** -> **Static Site**.
+1. <https://dashboard.render.com> -> **New +** -> **Web Service**.
 2. Connect the `NewProjectDev` GitHub repo.
 3. Fill in:
-   - **Name:** `puter-ai-studio` (or anything you like)
+   - **Name:** `puter-ai-studio`
+   - **Region:** Oregon (or closest to you)
    - **Branch:** `main`
-   - **Build command:** *(leave empty)*
-   - **Publish directory:** `.`
-4. Click **Create Static Site**. First deploy finishes in under a minute.
-
-### Option C - Deploy without GitHub (Render CLI)
-
-```bash
-npm install -g @render-tools/cli     # one-time
-render login
-render blueprint launch              # reads render.yaml
-```
+   - **Runtime:** `Node`
+   - **Build command:** `npm install`
+   - **Start command:** `npm start`
+   - **Plan:** Free
+4. Click **Create Web Service**.
 
 ### After deploying
 
+- **Health check:** the server exposes `GET /healthz` which Render uses.
 - **Custom domain:** Settings -> Custom Domains. Render issues a free TLS cert.
-- **Auto-deploy:** On by default. Every push to `main` redeploys.
-- **Rollback:** Deploys tab -> pick a previous deploy -> Rollback.
-- **Logs:** Logs tab. Since the site is static there's not much to log beyond
-  build output and HTTP access logs.
+- **Auto-deploy:** on by default. Every push to `main` redeploys.
+- **Free plan spin-down:** Render's free web services sleep after ~15 minutes
+  of inactivity and take ~30 seconds to wake on the next request. Upgrade to a
+  paid plan (or add a keep-alive ping) if you need always-on.
+- **Logs:** Dashboard -> service -> Logs tab.
 
 ## Notes
 
